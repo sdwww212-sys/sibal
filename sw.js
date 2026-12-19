@@ -47,7 +47,9 @@ async function serve(req, u) {
   const k = await getKeys();
   if (!k) return toLogin(req, rel);
   const name = hex(await crypto.subtle.sign("HMAC", k.name, new TextEncoder().encode("p:" + rel))).slice(0, 40);
-  const r = await fetch(BASE + "d/" + name);
+  // 이미지가 아닌 파일(목록·정답 등)은 매번 서버에 바뀌었는지 물어봄 -> 업데이트가 바로 보임
+  const img = /\.(jpe?g|png|gif|webp|pdf)$/i.test(rel);
+  const r = await fetch(BASE + "d/" + name, img ? {} : { cache: "no-cache" });
   if (!r.ok) return new Response("없는 파일: " + rel, { status: 404, headers: { "Content-Type": "text/plain; charset=utf-8" } });
   const buf = await r.arrayBuffer();
   let pt;
